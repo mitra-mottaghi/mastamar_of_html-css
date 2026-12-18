@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>❄ آزمون زمستانی طراحی وب مقدماتی - پودمان دوم</title>
+<style>
+body{font-family:Tahoma,Vazirmatn,sans-serif;margin:0;color:#1b2a3a;line-height:1.9;min-height:100vh;background:linear-gradient(#0b1d3a,#1d4e89 35%,#a9d3ee 75%,#eaf6ff) fixed}
+main{position:relative;z-index:1;max-width:780px;margin:auto;padding:10px}
+.c{background:rgba(255,255,255,.94);border:1px solid #cfe6f7;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 4px 14px #0a2a5a40}
+h1,h2{margin:.3em 0;font-size:1.15em;color:#134074}
+.hd{text-align:center;color:#fff;padding:14px 0 4px}.hd h1{color:#fff;font-size:1.5em}
+input[type=text],input[type=password],select,textarea{width:100%;box-sizing:border-box;padding:8px;font:inherit;border:1px solid #9cc5e6;border-radius:10px;margin:4px 0;background:#f4faff}
+select{width:auto;max-width:100%}input[type=number]{width:90px;padding:6px;font:inherit}
+button{font:inherit;padding:10px 20px;border:0;border-radius:10px;background:linear-gradient(#3b8fd9,#1d5fa8);color:#fff;cursor:pointer}
+label.o{display:block;padding:6px 10px;border:1px solid #cfe6f7;border-radius:10px;margin:4px 0;background:#f4faff}
+#bar{position:sticky;top:0;background:#134074;color:#fff;padding:8px 14px;display:flex;justify-content:space-between;z-index:9;border-radius:0 0 12px 12px}
+.k{border-right:5px solid #9cc5e6;padding:8px 12px;margin:8px 0;border-radius:10px;background:#f7fbff}.k.ok{border-color:#16a34a}.k.no{border-color:#dc2626;background:#fff7f7}.k small{display:block;color:#35506b;margin-top:2px}.k b.r{color:#15803d}h3{color:#134074;margin:14px 0 4px;border-bottom:2px solid #cfe6f7}.ok{color:#15803d}.no{color:#b91c1c}.ex{user-select:none;-webkit-user-select:none}
+#w{background:#fff3c4}table{width:100%;border-collapse:collapse}td,th{border:1px solid #cfe6f7;padding:6px;text-align:center}
+.sn{position:fixed;top:-8vh;color:#fff;opacity:.85;pointer-events:none;z-index:0;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(112vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.sn{display:none}}
+</style></head><body><main id="app"></main>
+<script>
+// ===== تنظیمات =====
+const CFG={min:40,pass:'1234',salt:'wd11-x9'}; // رمز پنل معلم را عوض کنید. پنل: exam.html#teacher
+const N={m:10,t:10,f:10};
+const MX={m:.5,t:.25,f:.5,x:2.5,d:[1.5,1.5,2]}; // جمع ۲۰ نمره
+// ===== بانک دانش: [دسته، عبارت، توضیح، پاسخ‌های جایگزین] — از روی پودمان دوم کتاب =====
+// (از هر مورد خودکار تستی، صحیح/غلط، جای‌خالی، وصل‌کردنی و تشریحی ساخته می‌شود. فقط به انتها اضافه کنید.)
+const FC=[
+["w","DNS","سیستمی که نام دامنه را به آدرس IP تبدیل می‌کند"],
+["w","URL","آدرس منحصربه‌فرد برای شناسایی یک منبع (صفحه، تصویر، فایل) در اینترنت"],
+["w","Domain","نام منحصربه‌فرد برای دسترسی به وب‌سایت که جایگزین قابل‌فهم آدرس IP است",["دامنه"]],
+["w","Host","فضایی برای ذخیره‌سازی اسناد وب‌سایت تا از طریق اینترنت در دسترس باشد",["هاست"]],
+["w","Localhost","سیستمی با نرم‌افزار وب‌سرور برای تمرین و رفع اشکال صفحات، بدون پاسخ‌گویی به کاربران راه دور",["هاست محلی"]],
+["w","Front-end","بخشی از سایت که کاربر مستقیم با آن سروکار دارد (ظاهر، UI و UX)",["frontend","فرانت اند"]],
+["w","Back-end","بخش پشت‌صحنه شامل منطق برنامه، پردازش داده و ارتباط با پایگاه داده",["backend","بک اند"]],
+["w","UX","تجربه‌ای که کاربر هنگام دسترسی به اطلاعات و خدمات سایت کسب می‌کند",["تجربه کاربری"]],
+["w","UI","عناصر تعاملی صفحه مانند دکمه‌ها، فرم‌ها و منوها",["رابط کاربری"]],
+["w","SEO","مجموعه تکنیک‌های بهبود رتبه سایت در نتایج موتورهای جست‌وجو",["سئو"]],
+["w","Responsive","طراحی‌ای که صفحه را خودکار با اندازه صفحه‌نمایش موبایل، تبلت و دسکتاپ تطبیق می‌دهد",["responsive design","واکنش گرا"]],
+["w","Accessibility","طراحی سایت برای قابل‌استفاده‌بودن توسط همه کاربران، از جمله افراد دارای ناتوانی",["دسترس پذیری"]],
+["w","Sitemap","نقشه‌ای که ساختار صفحات، ارتباط میان آن‌ها و مسیر حرکت کاربر را نشان می‌دهد",["site map"]],
+["w","Wireframe","طرح اولیه ساده از ساختار صفحه پیش از پیاده‌سازی",["wire frame"]],
+["w","VSCode","ویرایشگر کد با نمایش رنگی کد، تکمیل خودکار و افزونه",["vs code","visual studio code"]],
+["w","Live Server","افزونه‌ای که با Go Live خروجی را بدون نیاز به Refresh نشان می‌دهد"],
+["h","<!DOCTYPE html>","اعلام می‌کند سند از نوع HTML5 است",["doctype","!doctype"]],
+["h","<html>","تگ ریشه سند که تمام محتوای صفحه درون آن است"],
+["h","<head>","بخش اطلاعات غیرنمایشی (متا، عنوان، الحاق CSS) که قبل از body می‌آید"],
+["h","<title>","عنوان صفحه در نوار مرورگر و نتایج جست‌وجو"],
+["h","<meta>","ارائه اطلاعات درباره صفحه مانند charset و viewport"],
+["h","<body>","محتوای قابل مشاهده برای کاربر"],
+["h","<h1>","تیتر اصلی صفحه که فقط یک بار به کار می‌رود"],
+["h","<h2>","تیتر زیرمجموعه موضوع اصلی برای دسته‌بندی موضوعات"],
+["h","<p>","پاراگراف که در سطر جدید نمایش داده می‌شود"],
+["h","<strong>","برجسته‌سازی با اهمیت زیاد؛ صفحه‌خوان آن را بلندتر می‌خواند"],
+["h","<b>","ضخیم‌کردن صرفاً ظاهری بدون مفهوم خاص"],
+["h","<em>","تأکید روی عبارت؛ صفحه‌خوان لحن صدا را تغییر می‌دهد"],
+["h","<i>","کج‌کردن متن برای اهداف ظاهری"],
+["h","<ul>","لیست نامرتب (گلوله‌دار)"],
+["h","<ol>","لیست مرتب (شماره‌دار)"],
+["h","<li>","عنصر داخل لیست"],
+["h","<a>","ایجاد پیوند به صفحه، تصویر یا فایل (لنگر)"],
+["h","<img>","نمایش تصویر؛ تگی خودبسته"],
+["h","<table>","شروع و پایان جدول"],
+["h","<caption>","تعیین عنوان جدول"],
+["h","<tr>","تعریف یک سطر در جدول"],
+["h","<th>","سلول عنوان در جدول"],
+["h","<td>","سلول داده در جدول"],
+["h","<form>","تعریف فرم ورود اطلاعات"],
+["h","<label>","تعیین برچسب برای عناصر فرم"],
+["h","<input>","دریافت اطلاعات مختلف از کاربر که نوع آن با type مشخص می‌شود"],
+["h","<textarea>","دریافت عبارات طولانی از کاربر"],
+["h","<select>","ایجاد لیست کشویی"],
+["h","<option>","تعیین گزینه‌های لیست کشویی"],
+["h","<fieldset>","گروه‌بندی عناصر فرم و ایجاد کادر دور آن‌ها"],
+["h","<header>","سرصفحه سند یا بخش"],
+["h","<nav>","منوی ناوبری"],
+["h","<main>","محتوای اصلی صفحه که فقط یکی در هر صفحه مجاز است"],
+["h","<section>","تقسیم‌بندی محتوای صفحه به بخش‌های مختلف"],
+["h","<article>","محتوای مستقل و کامل مانند پست وبلاگ، خبر یا کارت محصول"],
+["h","<aside>","محتوای جانبی مرتبط مانند پیوندها، نظرات و تبلیغات"],
+["h","<footer>","بخش پایانی شامل کپی‌رایت و پیوندهای تماس"],
+["h","<div>","عنصر بلوکی غیرمعنایی برای گروه‌بندی و ساختاردهی"],
+["h","<span>","عنصر درون‌خطی غیرمعنایی برای استایل‌دهی بخش کوچکی از متن"],
+["h","<link>","الحاق فایل CSS خارجی به صفحه"],
+["h","<style>","نوشتن CSS داخلی در بخش head"],
+["a","lang","ویژگی تعیین زبان صفحه برای مرورگر، صفحه‌خوان و موتور جست‌وجو"],
+["a","dir","ویژگی تعیین جهت نمایش محتوا (rtl یا ltr)"],
+["a","href","آدرس مقصد پیوند در تگ a"],
+["a","src","آدرس تصویر در تگ img"],
+["a","alt","متن جایگزین تصویر هنگام بارگذاری‌نشدن و برای صفحه‌خوان‌ها"],
+["a","title","توضیحی که با قرارگرفتن ماوس روی عنصر ظاهر می‌شود"],
+["a","target","ویژگی تعیین محل باز شدن مقصد پیوند"],
+["a","_blank","مقدار target برای باز شدن مقصد در برگه جدید"],
+["a","_self","مقدار پیش‌فرض target (باز شدن در همان صفحه)"],
+["a","colspan","ادغام سلول‌های جدول در راستای افقی"],
+["a","rowspan","ادغام سلول‌های جدول در راستای عمودی"],
+["a","charset","متاتگی که رمزگذاری کاراکترهای صفحه را مشخص می‌کند"],
+["a","action","آدرس سمت سرور برای پردازش داده‌های فرم"],
+["a","method","ویژگی تعیین روش ارسال داده‌های فرم"],
+["a","GET","روش ارسال داده از طریق URL؛ مناسب جست‌وجو و فیلتر، نامناسب برای داده حساس"],
+["a","POST","روش ارسال داده در بدنه درخواست؛ مناسب ثبت‌نام، ورود و آپلود"],
+["a","name","نام عنصر فرم برای سمت سرور؛ در گروه رادیویی باید یکسان باشد"],
+["a","id","شناسه منحصربه‌فرد عنصر که نباید تکرار شود"],
+["a","required","ظاهر شدن پیغام خطا در صورت خالی ماندن فیلد"],
+["a","radio","نوع input برای انتخاب تنها یک گزینه"],
+["a","checkbox","نوع input برای انتخاب صفر، یک یا چند گزینه"],
+["a","file","نوع input برای دریافت فایل (آپلود)"],
+["a","reset","نوع دکمه‌ای که محتوای فرم را پاک می‌کند"],
+["c","color","رنگ متن"],
+["c","background-color","رنگ زمینه عنصر"],
+["c","background-image","تعیین تصویر پس‌زمینه با url"],
+["c","background-repeat","نحوه تکرار یا عدم تکرار تصویر پس‌زمینه"],
+["c","background-size","اندازه تصویر پس‌زمینه (مثلاً مقدار cover)"],
+["c","background-position","محل نمایش تصویر پس‌زمینه"],
+["c","background-attachment","ثابت‌ماندن تصویر پس‌زمینه هنگام اسکرول (با مقدار fixed)"],
+["c","opacity","شفافیت عنصر با عددی بین 0 و 1"],
+["c","border","خط دور شامل ضخامت، نوع و رنگ"],
+["c","border-radius","گرد کردن گوشه‌های عنصر"],
+["c","font-family","نوع فونت"],
+["c","font-size","اندازه فونت"],
+["c","text-align","تراز افقی متن (center، right، left، justify)"],
+["c","text-shadow","ایجاد سایه برای متن"],
+["c","text-transform","تغییر حروف به بزرگ، کوچک و ..."],
+["c","line-height","فاصله عمودی بین خطوط متن"],
+["c","text-decoration","تزیین متن مانند زیرخط؛ مقدار none زیرخط لینک را حذف می‌کند"],
+["c","margin","فاصله عنصر تا عناصر مجاور"],
+["c","padding","فاصله بین محتوا و خط دور"],
+["c","box-sizing","با مقدار border-box باعث لحاظ شدن padding و border در پهنا و ارتفاع می‌شود"],
+["c","display","ویژگی تعیین نحوه نمایش و رفتار عنصر"],
+["c","block","نمایش در سطر جدید با اشغال کل پهنای خط و امکان تعیین width و height"],
+["c","inline","نمایش مانند کلمات پشت‌سرهم که width و height بی‌اثر است"],
+["c","inline-block","ترکیب block و inline: در خط جاری قرار می‌گیرد و پهنا و ارتفاع دارد"],
+["c","flex","مقدار display برای ایجاد چیدمان فلکس"],
+["c","grid","مقدار display برای ایجاد چیدمان شبکه‌ای"],
+["c","flex-direction","تعیین جهت چینش عناصر فلکس (افقی یا عمودی)"],
+["c","flex-wrap","انتقال عناصر اضافی فلکس به سطر بعد"],
+["c","flex-flow","ترکیب جهت چینش و انتقال به سطر بعد در فلکس در یک خط"],
+["c","justify-content","توزیع فضای خالی و تراز عناصر در راستای محور اصلی فلکس"],
+["c","space-between","فضای خالی برابر بین عناصر و چسبیدن اولین و آخرین عنصر به لبه‌ها"],
+["c","space-evenly","فضای خالی برابر بین عناصر و همچنین بین عناصر و لبه‌ها"],
+["c","align-items","تراز عناصر فلکس در راستای محور متقاطع"],
+["c","gap","فاصله بین آیتم‌ها در فلکس و گرید"],
+["c","grid-template-columns","تعیین تعداد ستون‌های گرید"],
+["c","position","ویژگی موقعیت‌دهی عناصر (static، relative، absolute، fixed، sticky)"],
+["c","relative","موقعیت عنصر را نسبت به جایگاه اولیه‌اش تعیین می‌کند"],
+["c","@media","مدیاکوئری برای اعمال استایل بر اساس ویژگی‌های دستگاه مانند پهنای صفحه"],
+["c","list-style","با مقدار none علامت‌های لیست را حذف می‌کند"],
+["s",":hover","شبه‌کلاسی که با قرارگرفتن اشاره‌گر ماوس روی عنصر فعال می‌شود",["hover"]],
+["s",":focus","شبه‌کلاسی که هنگام فعال‌شدن عنصر فرم فعال می‌شود",["focus"]],
+["s",":active","شبه‌کلاسی که هنگام کلیک روی عنصر فعال می‌شود",["active"]],
+["s",":first-child","شبه‌کلاس انتخاب اولین فرزند یک عنصر",["first-child"]],
+["s",":last-child","شبه‌کلاس انتخاب آخرین فرزند یک عنصر",["last-child"]],
+["s","#","علامت شروع انتخاب‌گر شناسه (id)",["هشتگ","شارپ"]],
+["s",".","علامت شروع انتخاب‌گر کلاس",["نقطه"]],
+["s","*","انتخاب‌گر سراسری که همه عناصر را انتخاب می‌کند",["ستاره"]],
+["s",">","علامتی در انتخاب‌گر ترکیبی که فقط فرزندان مستقیم را انتخاب می‌کند"],
+['s','input[type="text"]',"انتخاب‌گر ویژگی که ورودی‌هایی با type برابر text را انتخاب می‌کند"]
+];
+// تشریحی دستی: [سؤال، پاسخ نمونه]
+const H=[
+["مزیت استفاده از عناصر معنایی (Semantic) را بنویسید و کاربرد تگ‌های main، nav و aside را توضیح دهید","مزیت: موتورهای جست‌وجو و صفحه‌خوان‌ها ساختار صفحه را بهتر می‌فهمند، سئو بهتر می‌شود و کد منظم‌تر است. main: محتوای اصلی (فقط یکی). nav: منوی ناوبری. aside: محتوای جانبی مرتبط مثل پیوندها، نظرات و تبلیغات."],
+["دو تفاوت روش GET و POST را بنویسید. برای ارسال رمز عبور کدام روش مناسب‌تر است؟","GET: داده‌ها در URL دیده می‌شوند، حجم محدود، امنیت پایین. POST: داده‌ها در بدنه درخواست و پنهان، حجم زیاد، امن‌تر. برای رمز عبور: POST."],
+["سه روش به‌کارگیری CSS را با کاربرد و اولویت نام ببرید","درون‌خطی (style در تگ): تمرین‌های کوچک، بالاترین اولویت. داخلی (تگ style در head): پروژه کوچک، اولویت دوم. خارجی (فایل css با تگ link): پروژه‌های بزرگ، قابل استفاده مجدد، کمترین اولویت."],
+["وقتی کاربر آدرس سایت را در مرورگر وارد می‌کند چه مراحلی رخ می‌دهد؟","1) DNS نام دامنه را به IP تبدیل می‌کند. 2) مرورگر درخواست HTTP به وب‌سرور می‌فرستد. 3) سرور پردازش می‌کند و پاسخ HTTP (HTML، CSS، JS، تصاویر) می‌فرستد. 4) مرورگر صفحه را نمایش می‌دهد."],
+["دو تفاوت عناصر block و inline را با مثال بنویسید","block: در سطر جدید شروع می‌شود و کل پهنا را می‌گیرد، width و height دارد (div، p). inline: در همان سطر ادامه می‌یابد و به اندازه محتواست، width و height بی‌اثر است (span، a)."],
+["تفاوت strong با b و em با i را بنویسید","b و i فقط ظاهری‌اند. strong اهمیت و em تأکید را می‌رسانند؛ موتورهای جست‌وجو به آن‌ها توجه می‌کنند و صفحه‌خوان لحن صدا را تغییر می‌دهد."],
+["شبه‌کلاس‌ها را با سه مثال و کاربرد توضیح دهید","hover: هنگام قرارگرفتن ماوس روی عنصر. focus: هنگام فعال‌شدن عنصر فرم. active: هنگام کلیک. first-child و last-child: انتخاب اولین و آخرین فرزند."],
+["مدل جعبه‌ای (Box Model) را توضیح دهید","هر عنصر جعبه‌ای شامل content، padding (فاصله محتوا تا خط دور)، border و margin (فاصله تا عناصر مجاور) است. width و height فقط محتوا را تعیین می‌کنند؛ box-sizing: border-box باعث می‌شود padding و border هم لحاظ شوند."]
+];
+// ===== ابزارها =====
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const F=s=>esc(s).replace(/[!-~]+(?: [!-~]+)*/g,m=>{const r=m.match(/^([()]*)([\s\S]*?)([()]*)$/);return r[2]?r[1]+'<bdi dir="ltr">'+r[2]+'</bdi>'+r[3]:m});
+const sh=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]),pk=(a,k)=>sh(a).slice(0,k),rnd=n=>Math.random()*n|0,sum=a=>a.reduce((u,v)=>u+v,0);
+const norm=s=>String(s).toLowerCase().replace(/[\u200c\u200b\s"'<>`]/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک');
+function cks(s){let h=5381;s=CFG.salt+s;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)}
+const enc=o=>{const j=JSON.stringify(o);return btoa(unescape(encodeURIComponent(j)))+'.'+cks(j)};
+const dec=t=>{t=t.trim();const i=t.lastIndexOf('.'),j=decodeURIComponent(escape(atob(t.slice(0,i))));return{o:JSON.parse(j),ok:cks(j)===t.slice(i+1)}};
+const ALL=FC.map((_,i)=>i),cat=f=>ALL.filter(i=>FC[i][0]===FC[f][0]&&i!==f);
+const dis=(f,k)=>{const s=cat(f);return pk(s,k).concat(pk(ALL.filter(i=>i!==f&&!s.includes(i)),k)).slice(0,k)};
+// ساخت سؤال از روی ردیف انتخاب‌شده
+const mq=([f,d,ds])=>{const x=FC[f],y=ds.map(i=>FC[i]);return d?{q:'کدام مورد با این توضیح مطابقت دارد؟ «'+x[2]+'»',o:[x[1],...y.map(z=>z[1])]}:{q:'کدام توضیح درباره «'+x[1]+'» درست است؟',o:[x[2],...y.map(z=>z[2])]}};
+const tq=e=>FC[e[0]][1]+'  ←  '+(e[1]<0?FC[e[0]][2]:FC[e[1]][2]);
+const fq=f=>FC[f][2]+' — این مورد چیست؟ (پاسخ را انگلیسی بنویسید)';
+const fa=f=>[FC[f][1],...(FC[f][3]||[])];
+const dq=e=>e[0]==='h'?H[e[1]]:['کاربرد و نقش «'+FC[e[1]][1]+'» را در طراحی وب توضیح دهید',FC[e[1]][2]+'.'];
+const mR=x=>x.p.map(i=>FC[i][2]).concat(FC[x.e][2]);
+function newSel(){
+ const u=pk(ALL,30),rest=ALL.filter(i=>!u.includes(i)),cs=['w','h','a','c'].filter(c=>rest.filter(i=>FC[i][0]===c).length>=6),c=cs[rnd(cs.length)],g=pk(rest.filter(i=>FC[i][0]===c),6);
+ const m=u.slice(0,10).map(f=>[f,rnd(2),dis(f,3)]);
+ return{m,mo:m.map(()=>sh([0,1,2,3])),t:u.slice(10,20).map(f=>[f,rnd(2)?-1:dis(f,1)[0]]),f:u.slice(20,30),x:{p:g.slice(0,5),e:g[5]},xo:sh([0,1,2,3,4,5]),d:[['h',rnd(H.length)],['g',rnd(FC.length)],['g',rnd(FC.length)]]}}
+function grade(o){const{s,a}=o,r={m:s.m.map((e,i)=>+(a.m[i]===0)),t:s.t.map((e,i)=>+(a.t[i]===(e[1]<0))),f:s.f.map((f,i)=>+fa(f).some(z=>norm(z)===norm(a.f[i]||''))),x:s.x.p.map((_,i)=>+(a.x[i]===i))};
+ r.pts=sum(r.m)*MX.m+sum(r.t)*MX.t+sum(r.f)*MX.f+sum(r.x)*MX.x/5;return r}
+// ===== برف =====
+for(let i=0;i<26;i++){const e=document.createElement('i');e.className='sn';e.textContent='❄';e.style.cssText=`left:${rnd(100)}vw;font-size:${10+rnd(16)}px;animation-duration:${8+rnd(10)}s;animation-delay:-${rnd(14)}s`;document.body.appendChild(e)}
+// ===== دانش‌آموز =====
+const K='wd11_state',D='wd11_done';let S=JSON.parse(localStorage.getItem(K)||'null'),TM;
+const sv=()=>localStorage.setItem(K,JSON.stringify(S)),show=h=>$('app').innerHTML=h,A=(k,i,v)=>{S.a[k][i]=v;sv()};
+['copy','paste','cut','contextmenu'].forEach(e=>document.addEventListener(e,ev=>{if(S)ev.preventDefault()}));
+document.addEventListener('visibilitychange',()=>{if(S&&document.hidden){S.lv++;sv()}else if(S&&$('w')){$('w').style.display='block';$('w').textContent='⚠️ خروج از صفحه ثبت شد ('+S.lv+' بار) و به معلم گزارش می‌شود.'}});
+addEventListener('beforeunload',e=>{if(S){e.preventDefault();e.returnValue=''}});
+function home(){
+ if(location.hash=='#teacher'){teacher();return}
+ const d=localStorage.getItem(D);if(d){res(d);return}if(S){exam();return}
+ show(`<div class=hd><h1>❄ آزمون زمستانی ❄</h1><p>طراحی وب مقدماتی — پودمان دوم (HTML و CSS)</p></div><div class=c>
+ <p>⏱ مدت: ${CFG.min} دقیقه | نمره: ۲۰</p><ul><li>فقط یک‌بار و فقط با همین مرورگر می‌توانید آزمون بدهید.</li><li>خروج از صفحه ثبت می‌شود. کپی و پیست غیرفعال است.</li><li>با رسیدن زمان، آزمون خودکار پایان می‌یابد.</li><li>در پایان یک «توکن» می‌گیرید که باید برای معلم بفرستید.</li></ul>
+ <input type=text id=n placeholder="نام و نام خانوادگی"><input type=text id=c placeholder="کلاس"><br><button onclick="start()">شروع آزمون ❄</button></div><p style="text-align:center"><button onclick="location.hash='teacher'" style="background:#134074">🔑 ورود معلم</button></p>`)}
+function start(){const n=$('n').value.trim();if(!n)return alert('نام و نام خانوادگی را وارد کنید');
+ S={n,c:$('c').value.trim(),st:Date.now(),lv:0,s:newSel(),a:{m:Array(10).fill(-1),t:Array(10).fill(null),f:Array(10).fill(''),x:Array(5).fill(-1),d:['','','']}};sv();exam()}
+function exam(){
+ const R=mR(S.s.x);
+ let h=`<div id=bar><span>❄ ${esc(S.n)}</span><span id=tm></span></div><div id=w class=c style="display:none"></div><div class=ex><div class=c><h2>بخش اول: تستی (هر سؤال ۰٫۵ نمره)</h2></div>`;
+ S.s.m.forEach((e,i)=>{const q=mq(e);h+=`<div class=c><b>${i+1}.</b> ${F(q.q)}`+S.s.mo[i].map(j=>`<label class=o><input type=radio name=m${i} ${S.a.m[i]===j?'checked':''} onchange="A('m',${i},${j})"> ${F(q.o[j])}</label>`).join('')+'</div>'});
+ h+=`<div class=c><h2>بخش دوم: صحیح / غلط (هر سؤال ۰٫۲۵ نمره)</h2><p>آیا توضیح روبه‌روی هر مورد درست است؟</p></div>`;
+ S.s.t.forEach((e,i)=>{const a=S.a.t[i];h+=`<div class=c><b>${i+1}.</b> ${F(tq(e))}<br><label class=o><input type=radio name=t${i} ${a===true?'checked':''} onchange="A('t',${i},true)"> درست</label><label class=o><input type=radio name=t${i} ${a===false?'checked':''} onchange="A('t',${i},false)"> نادرست</label></div>`});
+ h+=`<div class=c><h2>بخش سوم: جای خالی (هر سؤال ۰٫۵ نمره)</h2></div>`;
+ S.s.f.forEach((f,i)=>{h+=`<div class=c><b>${i+1}.</b> ${F(fq(f))}<input type=text dir=auto autocomplete=off value="${esc(S.a.f[i])}" oninput="A('f',${i},this.value)"></div>`});
+ h+=`<div class=c><h2>بخش چهارم: وصل‌کردنی (۲٫۵ نمره)</h2><p>هر مورد را به توضیح مناسب وصل کنید (یک توضیح اضافه است)</p>`+S.s.x.p.map((f,i)=>`<p>${i+1}. ${F(FC[f][1])}<br><select onchange="A('x',${i},+this.value)"><option value=-1>— انتخاب —</option>`+S.s.xo.map(j=>`<option value=${j} ${S.a.x[i]===j?'selected':''}>${esc(R[j])}</option>`).join('')+'</select></p>').join('')+'</div>';
+ h+=`<div class=c><h2>بخش پنجم: تشریحی (۵ نمره، توسط معلم تصحیح می‌شود)</h2></div>`;
+ S.s.d.forEach((e,i)=>{h+=`<div class=c><b>${i+1}.</b> (${MX.d[i]} نمره) ${F(dq(e)[0])}<textarea rows=5 oninput="A('d',${i},this.value)">${esc(S.a.d[i])}</textarea></div>`});
+ show(h+`<div class=c><button onclick="fin()">پایان آزمون و دریافت توکن</button></div></div>`);TM=setInterval(tick,1000);tick()}
+function tick(){const r=S.st+CFG.min*6e4-Date.now();if(r<=0){fin(1);return}const e=$('tm');if(e)e.textContent='⏱ '+String(r/6e4|0).padStart(2,'0')+':'+String((r/1e3%60)|0).padStart(2,'0')}
+function fin(auto){
+ if(!auto&&!confirm('آزمون را پایان می‌دهید؟ بعد از آن امکان تغییر نیست.'))return;clearInterval(TM);
+ const tok=enc({n:S.n,c:S.c,s:S.s,a:S.a,lv:S.lv,u:Math.min(CFG.min*60,((Date.now()-S.st)/1e3)|0),d:new Date().toISOString().slice(0,16)});
+ localStorage.setItem(D,tok);localStorage.removeItem(K);S=null;res(tok)}
+function res(tok){
+ const{o}=dec(tok),g=grade(o),s=o.s,a=o.a,R=mR(s.x);
+ const row=(ok,n,q,mine,key)=>`<div class="k ${ok?'ok':'no'}"><b>${n}. ${ok?'✔':'✘'}</b> ${F(q)}<small>پاسخ شما: ${F(mine||'—')}</small>${ok?'':'<small>پاسخ درست: <b class=r>'+F(key)+'</b></small>'}</div>`;
+ let h=`<div class=hd><h1>❄ آزمون ثبت شد ❄</h1></div><div class=c><h2>${esc(o.n)}</h2><p>نمره بخش‌های خودکار: <b>${g.pts}</b> از ۱۵ (۵ نمره تشریحی را معلم تصحیح می‌کند)</p><p><b>توکن را کپی کنید و برای معلم بفرستید:</b></p><textarea id=tk rows=4 readonly onclick="this.select()">${tok}</textarea><button onclick="navigator.clipboard.writeText($('tk').value);this.textContent='کپی شد ✓'">کپی توکن</button></div><div class=c><h2>پاسخنامه</h2><h3>تستی</h3>`;
+ g.m.forEach((v,i)=>{const q=mq(s.m[i]);h+=row(v,i+1,q.q,q.o[a.m[i]],q.o[0])});
+ h+='<h3>صحیح / غلط</h3>';
+ g.t.forEach((v,i)=>h+=row(v,i+1,tq(s.t[i]),a.t[i]===null?'':a.t[i]?'درست':'نادرست',s.t[i][1]<0?'درست':'نادرست'));
+ h+='<h3>جای خالی</h3>';
+ g.f.forEach((v,i)=>h+=row(v,i+1,fq(s.f[i]),a.f[i],fa(s.f[i])[0]));
+ h+='<h3>وصل‌کردنی</h3>';
+ g.x.forEach((v,i)=>h+=row(v,i+1,FC[s.x.p[i]][1],R[a.x[i]],R[i]));
+ h+='<h3>تشریحی</h3>';
+ s.d.forEach((e,i)=>{const q=dq(e);h+=`<div class=k style="white-space:pre-wrap"><b>${i+1}.</b> ${F(q[0])}<small>پاسخ شما: ${esc(a.d[i]||'—')}</small><small>پاسخ نمونه: <b class=r>${F(q[1])}</b></small></div>`});
+ show(h+'</div>')}
+// ===== پنل معلم (exam.html#teacher) =====
+let L=[];const sd=t=>JSON.parse(localStorage.getItem('tp'+cks(t))||'[0,0,0]');
+function teacher(){show(`<div class=hd><h1>❄ پنل معلم</h1></div><div class=c id=lg><input type=password id=pw placeholder="رمز"><br><button onclick="if($('pw').value===CFG.pass){$('lg').hidden=true;$('pn').hidden=false}else alert('رمز اشتباه است')">ورود</button></div>
+ <div id=pn hidden><div class=c><h2>توکن‌ها (هر توکن در یک خط)</h2><textarea id=tkn rows=6></textarea><br><button onclick="ld()">بررسی</button></div><div id=tb></div><div id=dt></div></div>`)}
+function ld(open){
+ L=$('tkn').value.split(/\s*\n+\s*/).filter(Boolean).map(t=>{try{const r=dec(t);return{t,o:r.o,ok:r.ok,g:grade(r.o)}}catch(e){return{t,bad:1}}});
+ let h=`<div class=c><h2>نتایج</h2><table><tr><th>نام</th><th>کلاس</th><th>خودکار از ۱۵</th><th>تشریحی از ۵</th><th>کل از ۲۰</th><th>خروج از صفحه</th><th>دقیقه</th><th></th></tr>`;
+ L.forEach((r,i)=>{if(r.bad){h+=`<tr><td colspan=8 class=no>توکن نامعتبر (خط ${i+1})</td></tr>`;return}const d=sum(sd(r.t));
+  h+=`<tr><td>${esc(r.o.n)} ${r.ok?'':'<b class=no>⚠ دست‌کاری</b>'}</td><td>${esc(r.o.c)}</td><td>${r.g.pts}</td><td>${d}</td><td><b>${r.g.pts+d}</b></td><td>${r.o.lv}</td><td>${(r.o.u/60).toFixed(1)}</td><td><button onclick="vw(${i})">نمره‌دهی</button></td></tr>`});
+ $('tb').innerHTML=h+'</table></div>';if(open!==undefined)vw(open)}
+function sc(i,j,v){const r=L[i],d=sd(r.t);d[j]=Math.max(0,Math.min(MX.d[j],+v||0));localStorage.setItem('tp'+cks(r.t),JSON.stringify(d));ld(i)}
+function vw(i){const r=L[i],o=r.o,d=sd(r.t);let h=`<div class=c><h2>${esc(o.n)} — تشریحی</h2>`;
+ o.s.d.forEach((e,j)=>{const q=dq(e);h+=`<div style="border-top:1px solid #cfe6f7;padding:6px 0"><b>${j+1}. ${F(q[0])}</b><p style="white-space:pre-wrap;background:#f4faff;padding:8px;border-radius:8px">پاسخ دانش‌آموز: ${esc(o.a.d[j]||'— بدون پاسخ —')}</p><p class=ok>پاسخ نمونه: ${F(q[1])}</p>نمره (از ${MX.d[j]}): <input type=number min=0 max=${MX.d[j]} step=.25 value=${d[j]} onchange="sc(${i},${j},this.value)"></div>`});
+ $('dt').innerHTML=h+'</div>';$('dt').scrollIntoView()}
+addEventListener('hashchange',()=>location.reload());
+home();
+</script></body></html>
